@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enquiry Checker · Portfolio Sample</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#1c2926;font:1rem/1.55 system-ui,sans-serif}main{max-width:52rem;margin:auto;padding:clamp(1rem,5vw,3rem)}h1{font-size:clamp(2rem,6vw,3rem);margin:0;letter-spacing:-.05em}header p{color:#465a54;margin:.4rem 0 1.5rem}.eyebrow{font-weight:800;letter-spacing:.09em;font-size:.75rem;color:#24604e}section{background:#fff;border:1px solid #d7e2dd;border-radius:1rem;padding:1.25rem;margin-bottom:1rem}h2{font-size:1.2rem;margin:0 0 .75rem}.grid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}label{display:block;font-weight:650}input{width:100%;font:inherit;border:1px solid #7d938a;border-radius:.5rem;padding:.45rem .55rem;color:inherit;background:white;margin-top:.25rem}button{font:inherit;font-weight:700;padding:.5rem .8rem;border:1px solid #174a39;border-radius:.5rem;background:#174a39;color:white;cursor:pointer}button.secondary{background:white;color:#174a39}button:focus-visible,input:focus-visible{outline:3px solid #326bdb;outline-offset:2px}.buttons{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf3ef;padding:1rem;border-radius:.5rem;margin:0}small{color:#465a54}@media(max-width:520px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header><span class="eyebrow">FICTIONAL DATA · PORTFOLIO SAMPLE</span><h1>Enquiry Checker</h1><p>Catch missing order details before a staff member prepares a quote. Nothing gets sent.</p></header>
+<section aria-labelledby="intake"><h2 id="intake">Branded clothing enquiry</h2>
+<form id="enquiry" novalidate>
+<div class="grid">
+<label>Item<input name="item" placeholder="e.g. Branded T-shirts"></label>
+<label>Quantity<input name="quantity" inputmode="numeric" placeholder="e.g. 20"></label>
+<label>Sizes<input name="size" placeholder="e.g. S, M and L"></label>
+<label>Needed by<input name="neededBy" type="date"></label>
+</div><div class="buttons"><button type="submit">Check enquiry</button><button type="button" class="secondary" id="sample">Load fictional sample</button><button type="reset" class="secondary">Clear</button></div>
+</form></section>
+<section aria-labelledby="status"><h2 id="status">Staff review</h2><div id="result" aria-live="polite"><p>No enquiry checked yet.</p></div></section>
+<small>Runs locally. No AI calls, tracking, storage, live prices or outbound messages.</small>
+</main>
+<script type="module">
+import { reviewEnquiry } from './checker.mjs';
+const form = document.querySelector('#enquiry');
+const result = document.querySelector('#result');
+const render = (value, tag='p') => {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  result.append(node);
+};
+const localDay = (d) => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const review = reviewEnquiry(Object.fromEntries(new FormData(form)), localDay(new Date()));
+  result.replaceChildren();
+  render(review.state, 'strong');
+  if (review.draft) {
+    render('Draft for staff to check:');
+    render(review.draft, 'pre');
+  } else render('All four fields are present. Staff can now prepare the quote.');
+});
+document.querySelector('#sample').addEventListener('click', () => {
+  form.reset();
+  form.elements.item.value = 'Branded T-shirts';
+  form.elements.size.value = 'S, M and L';
+  form.requestSubmit();
+});
+form.addEventListener('reset', () => {
+  result.replaceChildren();
+  render('No enquiry checked yet.');
+});
+</script>
+</body></html>
