@@ -1,27 +1,69 @@
 # Enquiry Checker
 
-A small portfolio example for a print shop. It checks a fictional enquiry for four details (item, quantity, sizes and date). If something is missing, it drafts only the necessary questions for a staff member to review. It does not send messages or calculate prices.
+Enquiry Checker is a small, deterministic helper for print-shop and signage enquiries. It flags missing item, quantity, sizes and required-by date, then generates only the questions a staff member needs to review. It is designed as a local, fictional-data example for learning and reuse.
 
-## Try it locally
+**No credentials, dependencies, network requests, AI calls, tracking, customer records or messages are sent.** This public sample is separate from Infinity Enterprise Automations' production Quote Desk.
 
-Clone or download the repository, then run from its root:
+## Quick start
+
+Requirements: Python 3 for the local browser demo; Node.js 20+ for the tests and module. No package installation needed.
 
 ```sh
+git clone https://github.com/kamogeloshotholo-ai/enquiry-checker.git
+cd enquiry-checker
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [localhost:8000](http://localhost:8000) and click **Load fictional sample**. The sample asks for quantity and deadline only. Enter a whole number from 1 to 10,000 and a date that is not in the past, then click **Check enquiry**. It should now say **Ready for review**.
+Open [localhost:8000](http://localhost:8000). Click **Load fictional sample**. The checker asks for quantity and deadline only. Enter a whole number from 1 to 10,000 and a valid date today or later. **Check enquiry** should report **Ready for review**. Staff still decide whether and how to quote; the tool neither sends a reply nor calculates prices.
 
-## Test the rules
+## Use the core checker in your own local workflow
 
-Requires Node.js 20 or newer. No install or credentials needed.
+```js
+import { reviewEnquiry } from './checker.mjs';
+
+const result = reviewEnquiry({
+  item: 'Branded T-shirts',
+  quantity: '20',
+  size: 'S, M and L',
+  neededBy: '2027-02-19',
+}, '2027-02-01');
+
+console.log(result);
+// { state: 'Ready for review', missing: [], draft: null }
+```
+
+The second argument is the caller's current calendar date in YYYY-MM-DD. It is explicit so tests remain deterministic. A malformed reference date throws a TypeError.
+
+| Field | Accepted input |
+| --- | --- |
+| item | Non-empty string |
+| quantity | Whole number or digits-only string, 1–10,000 (outer whitespace allowed) |
+| size | Non-empty string |
+| neededBy | Valid YYYY-MM-DD, today or later |
+
+The function returns a state, an ordered array of missing field names and either a fixed-question draft or null. Customer-supplied text is never inserted into the generated draft. In the browser, dates use the local calendar.
+
+## Run tests
 
 ```sh
 node --test checker.test.mjs
 ```
 
-- `checker.mjs`: validation and draft generation, with no network access or side effects.
-- `checker.test.mjs`: normal, missing, malformed and private-input cases.
-- `index.html`: a browser UI that uses the same rules; no tracking, storage or external dependencies.
+The suite covers valid enquiries, missing fields, invalid quantities and input types, calendar dates, boundary values and draft privacy.
 
-This is a standalone demo, not Infinity's production Quote Desk and not customer evidence. Use fictional information only. The checks are deterministic so staff can see why an enquiry was flagged.
+## Project structure
+
+- `checker.mjs`: pure validation and draft generation without I/O.
+- `checker.test.mjs`: executable Node.js unit tests.
+- `index.html`: accessible local browser sample; no external dependencies.
+- `CONTRIBUTING.md`: how to report or fix an issue safely.
+
+## Contribute
+
+Try a fictional enquiry and share a reproducible bug report or suggestion in GitHub Issues. Please use fabricated examples only and do not include customer details, business secrets, credentials or private production code. See [CONTRIBUTING.md](CONTRIBUTING.md) for the test and review workflow.
+
+This example is not a full CRM, quote calculator, live AI receptionist or production customer system. It has no verified adoption or customer performance claims.
+
+## Licence
+
+This repository is licensed under the [MIT License](LICENSE). The licence covers the public Enquiry Checker source and documentation, not separate private Quote Desk software or assets.

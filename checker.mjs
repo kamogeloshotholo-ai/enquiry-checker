@@ -17,7 +17,7 @@ export function reviewEnquiry(input, today) {
   const units = typeof quantity === 'string' ? quantity.trim() : quantity;
   const missing = [];
   if (!present(item)) missing.push('item');
-  if (!/^[0-9]+$/.test(String(units)) || !Number.isSafeInteger(Number(units)) || Number(units) < 1 || Number(units) > 10000) missing.push('quantity');
+  if ((typeof units !== 'string' && typeof units !== 'number') || !/^[0-9]+$/.test(String(units)) || !Number.isSafeInteger(Number(units)) || Number(units) < 1 || Number(units) > 10000) missing.push('quantity');
   if (!present(size)) missing.push('size');
   if (!day(neededBy) || neededBy < today) missing.push('neededBy');
   if (!missing.length) return { state: 'Ready for review', missing, draft: null };

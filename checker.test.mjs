@@ -30,3 +30,23 @@ test('never echoes customer-supplied text into a reply', () => {
   assert.deepEqual(r.missing, ['size']);
   assert.doesNotMatch(r.draft, /PRIVATE-MARKER/);
 });
+
+for (const quantity of [[20], { toString: () => '20' }, true, null, undefined]) {
+  test('non-scalar quantity is not accepted: ' + (Array.isArray(quantity) ? 'array' : typeof quantity), () => {
+    assert.deepEqual(reviewEnquiry({ ...complete, quantity }, today).missing, ['quantity']);
+  });
+}
+for (const quantity of [1, ' 20 ', 10000]) {
+  test('accepts valid quantity boundary or trimmed input ' + quantity, () => {
+    assert.equal(reviewEnquiry({ ...complete, quantity }, today).state, 'Ready for review');
+  });
+}
+test('empty enquiry reports all four required fields in order', () => {
+  assert.deepEqual(reviewEnquiry(null, today).missing, ['item', 'quantity', 'size', 'neededBy']);
+});
+test('valid leap day is accepted', () => {
+  assert.equal(reviewEnquiry({ ...complete, neededBy: '2028-02-29' }, '2028-02-29').state, 'Ready for review');
+});
+test('invalid reference date fails explicitly', () => {
+  assert.throws(() => reviewEnquiry(complete, '2027-02-30'), TypeError);
+});
