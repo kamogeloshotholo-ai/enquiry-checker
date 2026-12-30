@@ -5,7 +5,7 @@ const questions = Object.freeze({
   size: 'Which sizes should we include?',
   neededBy: 'What date do you need the order by?',
 });
-const present = (value) => typeof value === 'string' && value.trim().length > 0;
+const present = (value) => typeof value === 'string' && value.replace(/[\p{White_Space}\p{Cf}]/gu, '').length > 0;
 const day = (value) => {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const result = new Date(value + 'T00:00:00Z');

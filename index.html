@@ -25,6 +25,7 @@
 import { reviewEnquiry } from './checker.mjs';
 const form = document.querySelector('#enquiry');
 const result = document.querySelector('#result');
+let checked = false;
 const render = (value, tag='p') => {
   const node = document.createElement(tag);
   node.textContent = value;
@@ -34,6 +35,7 @@ const localDay = (d) => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0')
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   const review = reviewEnquiry(Object.fromEntries(new FormData(form)), localDay(new Date()));
+  checked = true;
   result.replaceChildren();
   render(review.state, 'strong');
   if (review.draft) {
@@ -41,6 +43,14 @@ form.addEventListener('submit', (event) => {
     render(review.draft, 'pre');
   } else render('All four fields are present. Staff can now prepare the quote.');
 });
+const invalidateReview = () => {
+  if (!checked) return;
+  checked = false;
+  result.replaceChildren();
+  render('Enquiry changed. Check again before staff review.');
+};
+form.addEventListener('input', invalidateReview);
+form.addEventListener('change', invalidateReview);
 document.querySelector('#sample').addEventListener('click', () => {
   form.reset();
   form.elements.item.value = 'Branded T-shirts';
@@ -48,6 +58,7 @@ document.querySelector('#sample').addEventListener('click', () => {
   form.requestSubmit();
 });
 form.addEventListener('reset', () => {
+  checked = false;
   result.replaceChildren();
   render('No enquiry checked yet.');
 });

@@ -18,7 +18,7 @@ Do not share actual customer enquiries, names, addresses, emails, phone numbers,
 1. Fork or clone this public repository under its MIT licence.
 2. Create a branch for one focused change.
 3. If changing validation behaviour, add a failing test first.
-4. Run `node --test checker.test.mjs` and verify every test passes.
+4. Run `node --test checker.test.mjs checker.ui.test.mjs` and verify every test passes.
 5. Explain the observed behaviour, fix, test result and any limitations in a pull request.
 
 Keep the module dependency-free and free of network calls, storage, tracking and outbound messages. Do not remove the staff-review boundary or introduce customer-specific pricing. Keep actual production integrations and private code separate.

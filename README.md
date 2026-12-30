@@ -36,9 +36,9 @@ The second argument is the caller's current calendar date in YYYY-MM-DD. It is e
 
 | Field | Accepted input |
 | --- | --- |
-| item | Non-empty string |
+| item | String containing at least one non-whitespace, non-format character |
 | quantity | Whole number or digits-only string, 1–10,000 (outer whitespace allowed) |
-| size | Non-empty string |
+| size | String containing at least one non-whitespace, non-format character |
 | neededBy | Valid YYYY-MM-DD, today or later |
 
 The function returns a state, an ordered array of missing field names and either a fixed-question draft or null. Customer-supplied text is never inserted into the generated draft. In the browser, dates use the local calendar.
@@ -46,15 +46,16 @@ The function returns a state, an ordered array of missing field names and either
 ## Run tests
 
 ```sh
-node --test checker.test.mjs
+node --test checker.test.mjs checker.ui.test.mjs
 ```
 
-The suite covers valid enquiries, missing fields, invalid quantities and input types, calendar dates, boundary values and draft privacy.
+The suite covers valid enquiries, missing fields, invisible-only text, invalid quantities and input types, calendar dates, boundary values and draft privacy. A separate simulated DOM test checks that editing invalidates previous output; it does not replace a real-browser test.
 
 ## Project structure
 
 - `checker.mjs`: pure validation and draft generation without I/O.
 - `checker.test.mjs`: executable Node.js unit tests.
+- `checker.ui.test.mjs`: simulated form-event regression test.
 - `index.html`: accessible local browser sample; no external dependencies.
 - `CONTRIBUTING.md`: how to report or fix an issue safely.
 

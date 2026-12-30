@@ -50,3 +50,10 @@ test('valid leap day is accepted', () => {
 test('invalid reference date fails explicitly', () => {
   assert.throws(() => reviewEnquiry(complete, '2027-02-30'), TypeError);
 });
+
+test('invisible-only item and size do not count as details', () => {
+  assert.deepEqual(reviewEnquiry({ ...complete, item: '\u200b\u200d', size: '\u2060\u00a0' }, today).missing, ['item', 'size']);
+});
+test('legitimate multilingual text containing a formatting character is accepted', () => {
+  assert.equal(reviewEnquiry({ ...complete, item: 'T\u200d-shirts', size: 'XL' }, today).state, 'Ready for review');
+});
